@@ -1,0 +1,7 @@
+
+service vendor.eMCP_monitor /vendor/bin/eMCP_monitor
+    class core
+    user system
+    group system
+    seclabel u:r:emcp_monitor:s0
+

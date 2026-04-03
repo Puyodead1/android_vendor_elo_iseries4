@@ -1,0 +1,10 @@
+service vendor.oem.batt.test /vendor/bin/batt_test 2
+    user system
+    group system
+    disabled
+    oneshot
+
+on property:vendor.oem.batt.test.trigger=1
+    mkdir /data/vendor/batt_test/ 0755 system system
+    stop vendor.oem.batt.test
+    start vendor.oem.batt.test

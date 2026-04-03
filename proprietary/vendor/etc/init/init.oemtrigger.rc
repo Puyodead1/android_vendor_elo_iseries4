@@ -1,0 +1,18 @@
+
+service vendor.oemtrigger /vendor/bin/oemtrigger
+    user root
+    group system
+    seclabel u:r:vendor-oemtrigger:s0
+    disabled
+    oneshot
+
+on property:ro.boot.devmode_trig=1
+    stop vendor.oemtrigger
+    start vendor.oemtrigger
+
+on property:ro.boot.shipmode_trig=1
+    stop vendor.oemtrigger
+    start vendor.oemtrigger
+
+on init
+    chmod 0644 /sys/class/power_supply/battery/set_ship_mode

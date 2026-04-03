@@ -1,0 +1,7 @@
+service vendor.oem.eth0.fw.update /vendor/bin/ax88179a_programmer wflash /vendor/etc/ax88179a/ax88179a_772d.bin eth0
+    user system
+    group system inet
+    disabled
+    oneshot
+on property:vendor.oem.eth0.fw.update.trigger=1
+    start vendor.oem.eth0.fw.update

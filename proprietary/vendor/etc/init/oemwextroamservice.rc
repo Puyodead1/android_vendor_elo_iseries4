@@ -1,0 +1,20 @@
+service vendor.oemwextroam /vendor/bin/oemwextroamservice
+    class hal
+    user root
+    oneshot
+    group system radio
+    disabled
+
+#when prop change, start the service to set the value to host driver
+on property:persist.vendor.wifi.roamthreshold.conf=*
+    stop vendor.oemwextroam
+    start vendor.oemwextroam
+
+on property:persist.vendor.wifi.roamrssidiff.conf=*
+    stop vendor.oemwextroam
+    start vendor.oemwextroam
+
+#when wifi on, start the service to set the value to host driver
+on property:vendor.wifi.hal.state=running
+    stop vendor.oemwextroam
+    start vendor.oemwextroam

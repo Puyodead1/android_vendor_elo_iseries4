@@ -1,0 +1,26 @@
+service vendor.nfc_hal_service /vendor/bin/hw/android.hardware.nfc-service.nxp
+    class early_hal
+    user nfc
+    group nfc
+    disabled
+
+on property:ro.vendor.oem.hw.pnnfc=present
+    stop vendor.nfc_hal_service
+    start vendor.nfc_hal_service
+
+#20230808, Nancy.Yang, Add for NFC control when usb mode switching. {
+on property:vendor.oem.usb.i2c.nfc=remove
+    write /sys/bus/i2c/devices/i2c-9/delete_device "0x28"
+
+on property:vendor.oem.usb.nfc=none
+    stop vendor.nfc_hal_service
+
+on property:vendor.oem.usb.nfc=present
+    write /sys/bus/i2c/devices/i2c-9/new_device "nxpnfc 0x28"
+    wait /dev/nxpnfc
+    chmod 0660 dev/nxpnfc
+    chown nfc nfc dev/nxpnfc
+
+on property:vendor.oem.usb.i2c.nfc=present
+    start vendor.nfc_hal_service
+#20230808, Nancy.Yang, Add for NFC control when usb mode switching. }

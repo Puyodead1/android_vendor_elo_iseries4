@@ -1,0 +1,26 @@
+<!--
+    Input:
+        device/qcom/sdm660_64/manifest-extdisp.xml
+        device/qcom/sdm660_64/manifest-external-camera.xml
+        device/qcom/sdm660_64/manifest-hdmi.xml
+-->
+<manifest version="7.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.camera.provider</name>
+        <transport>hwbinder</transport>
+        <fqname>@2.4::ICameraProvider/external/0</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.tv.cec</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IHdmiCec/default</fqname>
+    </hal>
+    <hal format="hidl">
+        <name>vendor.elo.hardware.oemextdisp</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IOemExtdisp/default</fqname>
+    </hal>
+    <sepolicy>
+        <version>34.0</version>
+    </sepolicy>
+</manifest>

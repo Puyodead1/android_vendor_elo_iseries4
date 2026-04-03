@@ -1,0 +1,34 @@
+service vendor.Stand /vendor/bin/StandD
+    class core
+    seclabel u:r:StandDaemon:s0
+    disabled
+    user system
+    group system
+
+
+# Leo - vendor.oem.accessory.xxxx might change even when it is being attached,
+#       that will make StandD restart. It's not expected.
+#on property:vendor.oem.accessory.PosStandWithCFD=present
+#on property:vendor.oem.accessory.PosStandNoCFD=present
+on property:ro.vendor.oem.hw.model=i4_in15_usbc
+    stop vendor.Stand
+    start vendor.Stand
+
+#on property:vendor.oem.accessory.FlipStand=present
+on property:ro.vendor.oem.hw.model=i4_in15_std && property:persist.vendor.cts.enable=0
+    stop vendor.Stand
+    start vendor.Stand
+
+on property:ro.vendor.oem.hw.model=i4_in10_std && property:persist.vendor.cts.enable=0
+    stop vendor.Stand
+    start vendor.Stand
+
+on property:ro.vendor.oem.hw.model=i4_in22_std && property:persist.vendor.cts.enable=0
+    stop vendor.Stand
+    start vendor.Stand
+
+on init
+    chown root system /dev/standcmd
+    chmod 0660 /dev/standcmd
+    chown root system /dev/standcmd_tst
+    chmod 0666 /dev/standcmd_tst

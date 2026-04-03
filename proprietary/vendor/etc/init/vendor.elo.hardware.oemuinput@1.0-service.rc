@@ -1,0 +1,5 @@
+service vendor.oemuinput-1-0 /vendor/bin/hw/vendor.elo.hardware.oemuinput@1.0-service
+    class hal
+    user system
+    group system uhid
+

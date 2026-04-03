@@ -1,0 +1,32 @@
+
+service oem.fmemtest /vendor/bin/fmemtest.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:oem-test:s0
+
+service oem.fmemtestlog /vendor/bin/fmemtestlog.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:oem-test:s0
+
+on property:persist.vendor.memtester.trigger=1
+    setprop persist.vendor.memtester.trigger 0
+    setprop persist.vendor.memtester.start 1
+    setprop persist.vendor.memtester.count 1
+
+on property:persist.vendor.memtester.start=1
+    start oem.fmemtest
+
+on property:persist.vendor.memtester.start=0
+    stop oem.fmemtest
+
+on property:persist.vendor.memtester.logrecord=1 && property:persist.vendor.memtester.start=1
+    start oem.fmemtestlog
+
+on property:persist.vendor.memtester.logrecord=0
+    stop oem.fmemtestlog
+

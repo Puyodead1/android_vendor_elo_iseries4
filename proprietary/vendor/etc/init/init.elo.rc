@@ -1,0 +1,173 @@
+#ELO Services
+
+on post-fs
+    # for uimode persist
+    mkdir /eloconf/uimode 0770 system shell
+
+service eloPartd /system/bin/eloPartd
+    class main
+    socket eloPartd stream 660 root system
+    user root
+    group system log
+    seclabel u:r:eloPartd:s0
+
+service eloBoot /system/bin/eloBoot
+    class late_start
+    user root
+    group system log
+    oneshot
+    seclabel u:r:eloBoot:s0
+
+service eloLogging /system/bin/eloLogging
+    user root
+    group root system log
+    seclabel u:r:eloLogging:s0
+
+service eloListUsbPorts /system/bin/eloListUsbPorts
+    user shell
+    group root system log
+    oneshot
+    seclabel u:r:eloListUsbPorts:s0
+
+service elotcpdump /system/bin/elotcpdump
+    user root
+    group everybody system sdcard_rw
+    oneshot
+    seclabel u:r:elotcpdump:s0
+service eloStickyBoot /vendor/bin/eloStickyBoot ${persist.sys.sticky_boot_mode}
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:eloStickyBoot:s0
+service readQvar /vendor/bin/eloStickyBoot ${persist.sys.qvar}
+      user root
+      group root system
+      disabled
+      oneshot
+      seclabel u:r:eloStickyBoot:s0
+
+service wpa_supplicant_eth0 /vendor/bin/hw/wpa_supplicant \
+    -ieth0 -Dwired -c/eloconf/wpa_supplicant_wired.conf -dd
+    user root
+    class main
+    disabled
+    oneshot
+
+service wpa_supplicant_eth1 /vendor/bin/hw/wpa_supplicant \
+    -ieth1 -Dwired -c/eloconf/wpa_supplicant_wired.conf -dd
+    user root
+    class main
+    disabled
+    oneshot
+
+service elowdt /system/bin/elowdt
+    class core
+    user root
+    group root system log
+    seclabel u:r:elowdt:s0
+
+on property:sys.boot_completed=1
+    setprop persist.sys.elo.serial ${ro.serialno}
+#####################################################
+#                 write device status               #
+#####################################################
+# start eloBoot
+on load_all_props_action
+    start eloBoot
+
+on property:persist.sys.sticky_boot_mode=*
+    stop eloStickyBoot
+    start eloStickyBoot
+
+on property:persist.sys.qvar=*
+     stop readQvar
+     start readQvar
+
+# Config dalvik heap via ELO API
+on property:persist.vendor.dalvik.vm.heapglimit=*
+    setprop dalvik.vm.heapgrowthlimit ${persist.vendor.dalvik.vm.heapglimit}
+on property:persist.vendor.dalvik.vm.heapsize=*
+    setprop dalvik.vm.heapsize ${persist.vendor.dalvik.vm.heapsize}
+
+# 0 ~ 0x66, it is used to control the micro-USB ID PINs
+on property:vendor.sys.gpio.set.usb.pins=*
+    write /sys/devices/platform/soc/c175000.i2c/i2c-1/1-002c/hub20_port_id_ctl "${vendor.sys.gpio.set.usb.pins}"
+
+# Control the GPIO port for i-series models and backpack model
+# [-1, 0, 1] for extio1 of the GPIO port
+on property:vendor.sys.gpio.set.extio1=1
+    write /sys/devices/platform/soc/soc:oem-extio/extio1_direction "out"
+    write /sys/devices/platform/soc/soc:oem-extio/extio1_value "1"
+on property:vendor.sys.gpio.set.extio1=0
+    write /sys/devices/platform/soc/soc:oem-extio/extio1_direction "out"
+    write /sys/devices/platform/soc/soc:oem-extio/extio1_value "0"
+on property:vendor.sys.gpio.set.extio1=-1
+    write /sys/devices/platform/soc/soc:oem-extio/extio1_direction "in"
+
+# [-1, 0, 1] for extio2 of the GPIO port
+on property:vendor.sys.gpio.set.extio2=1
+    write /sys/devices/platform/soc/soc:oem-extio/extio2_direction "out"
+    write /sys/devices/platform/soc/soc:oem-extio/extio2_value "1"
+on property:vendor.sys.gpio.set.extio2=0
+    write /sys/devices/platform/soc/soc:oem-extio/extio2_direction "out"
+    write /sys/devices/platform/soc/soc:oem-extio/extio2_value "0"
+on property:vendor.sys.gpio.set.extio2=-1
+    write /sys/devices/platform/soc/soc:oem-extio/extio2_direction "in"
+
+# [0 ~ 1] for extio3 of the GPIO port
+on property:vendor.sys.gpio.set.extio3=*
+    write /sys/devices/platform/soc/soc:oem-extio/extio_out_en "${vendor.sys.gpio.set.extio3}"
+
+on property:vendor.sys.poshub.reqstatus=1
+    write /sys/devices/platform/soc/soc:pos_hub/req_status "1"
+
+on property:vendor.sys.elo_tcpdump=start && property:sys.boot_completed=1
+    start elotcpdump
+on property:vendor.sys.elo_tcpdump=stop && property:sys.boot_completed=1
+    stop elotcpdump
+
+on property:persist.sys.ethernet.enterprise=true && property:sys.boot_completed=1
+    restart wpa_supplicant_eth0
+    restart wpa_supplicant_eth1
+
+on property:persist.sys.ethernet.enterprise=false
+    stop wpa_supplicant_eth0
+    stop wpa_supplicant_eth1
+
+on property:persist.sys.elo.listusb=*
+    restart eloListUsbPorts
+#####################################################
+#                   get device status               #
+#####################################################
+
+#on property:vold.post_fs_data_done=1 && property:persist.sys.elo_logging_enable=true
+#    start eloLogging
+
+on property:sys.user.0.ce_available=true && property:persist.sys.elo_logging_enable=true
+    start eloLogging
+
+on property:persist.sys.elo_logging_enable=true && property:sys.boot_completed=1
+    start eloLogging
+
+on property:persist.sys.elo_logging_enable=false && property:sys.boot_completed=1
+    stop eloLogging
+
+on property:persist.sys.reserved_log_space=* && property:sys.boot_completed=1
+    restart eloLogging
+
+
+#[+]Kelly, [FR]Ethernet link option to enable full/half Duplex with speed
+on property:vendor.sys.eth.link.mode.change=*
+    start ctrlEthLinkMode
+#    write /sys/class/net/eth0/ethernet_duplex_set "${vendor.sys.eth.link.mode.change}"
+    
+service ctrlEthLinkMode /vendor/bin/init.elo.sh "set_eth_duplex"
+    class late_start
+    user root
+    group root
+    disabled
+    oneshot 
+#[-]Kelly, [FR]Ethernet link option to enable full/half Duplex with speed
+
+

@@ -1,0 +1,20 @@
+
+service oem.recordtest /vendor/bin/recordtest.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:oem-test:s0
+
+on property:vendor.thermal.record=1
+    start oem.recordtest
+
+on property:vendor.thermal.record=0
+    stop oem.recordtest
+
+on property:persist.vendor.record.test=1
+    start oem.recordtest
+
+on property:persist.vendor.record.test=0
+    stop oem.recordtest
+

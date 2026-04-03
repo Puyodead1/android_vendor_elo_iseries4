@@ -1,0 +1,6 @@
+#20190614,Snail Qian ,porting for qpart interfaces
+service vendor.qpart_server /vendor/bin/qpart_server
+   class core
+   user root
+   group root
+

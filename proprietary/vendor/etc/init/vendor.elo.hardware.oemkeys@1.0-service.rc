@@ -1,0 +1,19 @@
+service vendor.oemkeys-1-0 /vendor/bin/hw/vendor.elo.hardware.oemkeys@1.0-service
+    class hal
+    user system
+    group system
+on init
+    chown root system /sys/devices/platform/soc/soc:gpio_keys/keys_remap
+    chmod 0664 /sys/devices/platform/soc/soc:gpio_keys/keys_remap
+    chown root system /sys/devices/platform/soc/soc:gpio_keys/keys_wakeup
+    chmod 0664 /sys/devices/platform/soc/soc:gpio_keys/keys_wakeup
+    chown root system sys/devices/platform/soc/800f000.qcom,spmi/spmi-0/spmi0-00/800f000.qcom,spmi:qcom,pm660@0:qcom,power-on@800/keys_remap
+    chmod 0664 /sys/devices/platform/soc/800f000.qcom,spmi/spmi-0/spmi0-00/800f000.qcom,spmi:qcom,pm660@0:qcom,power-on@800/keys_remap
+    chown root system sys/devices/platform/soc/800f000.qcom,spmi/spmi-0/spmi0-00/800f000.qcom,spmi:qcom,pm660@0:qcom,power-on@800/keys_wakeup
+    chmod 0664 /sys/devices/platform/soc/800f000.qcom,spmi/spmi-0/spmi0-00/800f000.qcom,spmi:qcom,pm660@0:qcom,power-on@800/keys_wakeup
+    chown root system /sys/devices/soc0/tp_wakeup_disable
+    chmod 0664 /sys/devices/soc0/tp_wakeup_disable
+    chown root system /sys/devices/soc0/tp_thr_mode_en
+    chmod 0664 /sys/devices/soc0/tp_thr_mode_en
+    chown root system /sys/devices/soc0/touch_disable_hal
+    chmod 0664 /sys/devices/soc0/touch_disable_hal

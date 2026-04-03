@@ -1,0 +1,22 @@
+service ril-quectel /vendor/bin/hw/rild -l /vendor/lib64/hw/quectel-libreference-ril.so
+    class main
+    user radio
+    group radio cache inet misc audio sdcard_rw log
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+    interface aidl android.hardware.radio.config.IRadioConfig/default
+    interface aidl android.hardware.radio.data.IRadioData/slot1
+    interface aidl android.hardware.radio.messaging.IRadioMessaging/slot1
+    interface aidl android.hardware.radio.modem.IRadioModem/slot1
+    interface aidl android.hardware.radio.network.IRadioNetwork/slot1
+    interface aidl android.hardware.radio.sim.IRadioSim/slot1
+    interface aidl android.hardware.radio.voice.IRadioVoice/slot1
+    interface aidl android.hardware.radio.sap.ISap/slot1
+    disabled
+
+on property:ro.vendor.radio.noril=no
+    stop ril-quectel
+    start ril-quectel
+
+# Kelly,[Factory] Add command to stop RIL for TX/RX test on PC
+on property:persist.vendor.radio.noril=yes
+    stop ril-quectel

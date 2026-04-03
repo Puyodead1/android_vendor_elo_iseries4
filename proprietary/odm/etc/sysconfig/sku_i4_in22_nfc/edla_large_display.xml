@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large display -->
+<!-- the devices that support displays greater than 18 inches -->
+<config>
+    <feature name="com.google.android.feature.large_display" />
+</config>

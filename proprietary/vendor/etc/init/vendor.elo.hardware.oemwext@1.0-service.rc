@@ -1,0 +1,4 @@
+service vendor.oemwext-1-0 /vendor/bin/hw/vendor.elo.hardware.oemwext@1.0-service
+    class hal
+    user root
+    group system radio

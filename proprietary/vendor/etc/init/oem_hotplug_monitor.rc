@@ -1,0 +1,9 @@
+
+service vendor.oem.hotpulg.monitor /vendor/bin/oem_hotplug_monitor
+    user root
+    group system
+    seclabel u:r:oem-hp-monitor:s0
+
+# on early-init
+on post-fs-data
+  start vendor.oem.hotpulg.monitor

@@ -1,0 +1,10 @@
+service vendor.psensortest /vendor/bin/psensor_test
+    class core
+    user system
+    group system
+    seclabel u:r:psensortest:s0
+    disabled
+    oneshot
+
+on property:vendor.setting.psensortest=1
+    start vendor.psensortest

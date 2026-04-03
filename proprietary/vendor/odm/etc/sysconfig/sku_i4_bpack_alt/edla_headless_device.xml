@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Headless device -->
+<!-- the devices that have a detachable display hardware and may support multiple display hardware -->
+<config>
+    <feature name="com.google.android.feature.headless_device" />
+</config>

@@ -1,0 +1,24 @@
+service vendor.oemmisc-1-0 /vendor/bin/hw/vendor.elo.hardware.oemmisc@1.0-service
+    class hal
+    user root
+    group system radio
+
+service vendor.oem.restart.adbd /vendor/bin/oem_restart_adbd.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:oem-init:s0
+
+on property:init.svc.vendor.qpart_server=running
+    setprop vendor.qpart.server running
+
+on property:vendor.setting.adbtcp.port=on
+    setprop service.adb.tcp.port "${persist.vendor.adb.tcp.port}"
+    start vendor.oem.restart.adbd
+
+on property:vendor.setting.adbtcp.port=off
+    setprop service.adb.tcp.port -1
+
+on property:vendor.setting.restart.adbd=true
+    restart adbd

@@ -1,0 +1,4 @@
+service vendor.oemlight-1-0 /vendor/bin/hw/vendor.elo.hardware.oemlight@1.0-service
+    class hal
+    user system
+    group system

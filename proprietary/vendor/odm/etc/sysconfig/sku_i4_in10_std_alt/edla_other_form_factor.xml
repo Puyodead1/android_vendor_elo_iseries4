@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Non-standard form factor -->
+<!-- 
+Tablet-like devices that don't meet the full tablet specification due
+to larger screen size, lack of a battery, or a headless unit with a 
+detachable display
+-->
+<config>
+    <feature name="com.google.android.feature.other_form_factor" />
+</config>

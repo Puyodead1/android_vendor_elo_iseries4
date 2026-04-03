@@ -1,0 +1,8 @@
+# [OEM] recovery quectel USB modem for USB serial drop issue
+# 'vbuson' = turn on vbus of USB modem
+# 'vbusoff' = turn off vbus of USB modem
+on property:vendor.sys.modem.vbus.state=*
+   write /dev/ec25 "${vendor.sys.modem.vbus.state}"
+
+on property:vendor.sys.modem.reboot=*
+   write /dev/ec25 "${vendor.sys.modem.reboot}"

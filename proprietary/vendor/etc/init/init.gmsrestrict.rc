@@ -1,0 +1,11 @@
+
+service vendor.gmsrestrict /vendor/bin/gmsrestrict vendor.gmsrestrict.set
+    user root
+    group system
+    seclabel u:r:vendor-gmsrestrict:s0
+    disabled
+    oneshot
+
+on property:vendor.gmsrestrict.set=*
+    stop vendor.gmsrestrict
+    start vendor.gmsrestrict

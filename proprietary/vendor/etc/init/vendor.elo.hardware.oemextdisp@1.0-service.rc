@@ -1,0 +1,8 @@
+service vendor.oemextdisp-1-0 /vendor/bin/hw/vendor.elo.hardware.oemextdisp@1.0-service
+    class hal
+    user system
+    group system
+    disabled
+
+on property:ro.vendor.oem.hw.hdmi=present
+   start vendor.oemextdisp-1-0

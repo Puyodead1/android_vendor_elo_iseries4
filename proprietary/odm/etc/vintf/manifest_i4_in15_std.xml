@@ -1,0 +1,15 @@
+<!--
+    Input:
+        device/qcom/sdm660_64/manifest-internal-external-camera.xml
+-->
+<manifest version="7.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.camera.provider</name>
+        <transport>hwbinder</transport>
+        <fqname>@2.4::ICameraProvider/external/0</fqname>
+        <fqname>@2.4::ICameraProvider/legacy/0</fqname>
+    </hal>
+    <sepolicy>
+        <version>34.0</version>
+    </sepolicy>
+</manifest>

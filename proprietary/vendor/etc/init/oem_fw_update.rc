@@ -1,0 +1,38 @@
+service vendor.oem.fw.update /vendor/bin/oem_fw_update -m lt
+    user root
+    group system
+    disabled
+    oneshot
+
+service vendor.oem.ite.fw.update /vendor/bin/oem_fw_update -m ite
+    user root
+    group system
+    disabled
+    oneshot
+
+# on early-init
+on post-fs-data
+  start vendor.oem.fw.update
+  start vendor.oem.ite.fw.update
+
+#OEM, Jimmy Zhang 2021/03/03, Add EC25 FW upgrade for user
+service vendor.oem.ec25.fw.update /vendor/bin/oem_fw_update -m ec25
+    user root
+    group system radio
+    disabled
+    oneshot
+
+on property:persist.vendor.oem.modem.fwupgrade.trigger=1
+  start vendor.oem.ec25.fw.update
+#OEM, Jimmy Zhang 2021/03/03
+
+#OEM, Jimmy Zhang 2021/03/30, Rewrite the IMEI if CD(Check Digit) is incorrect
+service vendor.oem.ec25.imei.update /vendor/bin/oem_fw_update -m imei
+    user root
+    group system radio
+    disabled
+    oneshot
+
+#on post-fs-data
+#  start vendor.oem.ec25.imei.update
+#OEM, Jimmy Zhang 2021/03/30

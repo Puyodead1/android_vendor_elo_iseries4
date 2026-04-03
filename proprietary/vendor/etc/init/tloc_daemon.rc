@@ -1,0 +1,19 @@
+#********************************************************************
+#Copyright (c) 2019 Qualcomm Technologies, Inc.
+#All Rights Reserved.
+#Confidential and Proprietary - Qualcomm Technologies, Inc.
+#********************************************************************
+
+#Create the directories used by tlocd
+on post-fs-data
+    mkdir /data/vendor/tloc 0700 system drmrpc
+
+#start tloc daemon
+#OEM, Jimmy Zhang 2022/06/10, Disable it as lack link lib libloc_api_v02.so
+service vendor.tlocd /vendor/bin/tloc_daemon
+    class late_start
+    user system
+    group drmrpc gps net_raw
+    disabled
+#OEM, Jimmy Zhang 2022/06/10
+

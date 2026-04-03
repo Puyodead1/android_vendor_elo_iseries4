@@ -1,0 +1,197 @@
+# Copyright (c) 2013-2018, The Linux Foundation. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+#     * Redistributions of source code must retain the above copyright
+#       notice, this list of conditions and the following disclaimer.
+#     * Redistributions in binary form must reproduce the above
+#       copyright notice, this list of conditions and the following
+#       disclaimer in the documentation and/or other materials provided
+#       with the distribution.
+#     * Neither the name of The Linux Foundation nor the names of its
+#       contributors may be used to endorse or promote products derived
+#       from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+# WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+# ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+# BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+# BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+# OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+#
+
+on fs
+    #OEM, 20191209, change icnss_chain_number_control test fs group
+    chown root system /sys/devices/soc/18800000.qcom,icnss/icnss_chain_number_control
+    #OEM, 20191209, change icnss_chain_number_control test fs group
+
+    #OEM, 20201223, Terry.Yan, update permission for fb1 hotplug sysfs
+    chown system graphics /sys/class/graphics/fb1/hpd
+    chown system graphics /sys/class/graphics/fb1/res_info
+    chown system graphics /sys/class/graphics/fb1/video_mode
+    chmod 0664 /sys/class/graphics/fb1/hpd
+    chmod 0664 /sys/class/graphics/fb1/res_info
+    chmod 0664 /sys/class/graphics/fb1/video_mode
+    #OEM, 20201223, Terry.Yan, update permission for fb1 hotplug sysfs
+    #20231106, Nancy.Yang, add for battery test
+    chown system system /sys/class/power_supply/battery/restricted_charging
+    chmod 0664 /sys/class/power_supply/battery/restricted_charging
+    # Leo - touch disable, for castles nfc test
+    chown system system /sys/devices/soc0/touch_disable
+    chmod 0664 /sys/devices/soc0/touch_disable
+    #20230925, Nancy.Yang, add for eth fw update
+    chown system system /sys/bus/i2c/devices/6-0040/usb_mode
+    chown system system /sys/devices/platform/soc/soc:usb_mux/usb_mode
+    chown system system /sys/devices/platform/soc/soc:usb_mux/test_mode
+
+    # Leo, created per A12X-274, Create a sub-directory "elopay" under eloconf partition
+    mkdir /eloconf/elopay 0775 system system
+
+on post-fs
+    # Leo, for lcd density setting
+    mkdir /mnt/vendor/persist/lcddensity 0775 root system
+    #/* OEM, Jimmy Zhang 2019/10/11, Porting ELOCONF image. { */
+    # Leo,first_stage_mount in android\device\qcom\sdm660_64\fstab_AB_dynamic_partition_variant
+    # wait /dev/block/bootdevice/by-name/eloconf
+    # mount ext4 /dev/block/bootdevice/by-name/eloconf /eloconf noatime nosuid nodev barrier=1
+    chmod 0771 /eloconf
+    chown system system /eloconf
+    # 777 to support adb push to /eloconf/conf and any application can access it.
+    mkdir /eloconf/conf 0777 system shell
+    mkdir /eloconf/conf/fwBin 0777 system shell
+    # Cobbin, add for eloconf/randomkey
+    mkdir /eloconf/randomkey 0770 system shell
+    # Cobbin, add for eloconf/gmsrestrict
+    mkdir /eloconf/gmsrestrict 0770 system shell
+    # for uimode persist
+    mkdir /eloconf/uimode 0770 system shell
+    # OEM, for elabel
+    mkdir /eloconf/elabel 0774 root system
+    # OEM, for bootanimation
+    mkdir /eloconf/cust 0771 system shell
+    # Leo, for lcd density setting
+    mkdir /eloconf/lcddensity 0775 root system
+    restorecon_recursive /eloconf
+    #/* } OEM, Jimmy Zhang 2019/10/11 */
+    rm /eloconf/conf/spflag.log
+    # Kelly, [Bug 4098][A10X-746] Don't reset wifi extension configuration when do factory reset
+    mkdir /eloconf/wifi 0770 system system
+    # Kelly,[A12X-345][A12X-364][TLS] APIs to support disabling depricated chiphers
+    mkdir /eloconf/tls 0774 system system
+
+#OEM, 2023/05/25, Control wifi driver remove for WLAN chain changing factory test
+on property:vendor.setting.wifi_driver_remove=1
+    rmmod wlan
+on property:vendor.setting.wifi_driver_remove=0
+    insmod /vendor/lib/modules/qca_cld3_wlan.ko oem_chain_mask_set=${vendor.oem.chain.mask}
+
+#OEM, 01200226, config CPU performance mode when powered by external source
+on property:vendor.oem.usb.power=online
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor performance
+
+on property:vendor.oem.usb.power=offline
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor schedutil
+
+#OEM, Jerry, 2020/03/02, add input device configure file to enable touch wake up feature
+on fs
+    mkdir /vendor/usr 0550 root system
+    mkdir /vendor/usr/idc 0550 root system
+
+service vendor.lldpd /vendor/bin/lldpd -dd
+   class core
+   user root
+   group system net_raw
+   disabled
+
+service vendor.lldpdconf /vendor/bin/lldpcli -dd configure dot3 power pd supported enabled powerpairs spare class class-4 type 2 source pse priority low requested 25500 allocated 15500
+   class core
+   user root
+   group root
+   oneshot
+   disabled
+
+service ethup4lldp /vendor/bin/ifconfig eth0 up
+   class core
+   user root
+   group root
+   oneshot
+   disabled
+
+on property:vendor.oem_ptdet.poe.present=true
+   start ethup4lldp
+   stop vendor.lldpd
+   start vendor.lldpd
+
+#OEM, Terry.Yan, 20210303, restore CPU governor to performance after LLDP ready {
+on property:vendor.oem_ptdet.poe.present=true && property:ro.vendor.oem.hw.model=i4_in22_std
+   write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor powersave
+   write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor powersave
+
+on property:vendor.oem_ptdet.poe.power=25.5 && property:vendor.oem_ptdet.poe.present=true
+   write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
+   write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor performance
+#OEM, Terry.Yan, 20210303, restore CPU governor to performance after LLDP ready }
+
+on property:init.svc.vendor.lldpd=running
+   start vendor.lldpdconf
+
+#OEM, Jerry, 20200731, Add net hostname for network connection
+on property:persist.sys.hostname=*
+   setprop net.hostname ${persist.sys.hostname}
+   setprop persist.vendor.hostname.enabled 2
+
+on property:persist.vendor.hostname.enabled=1
+   setprop net.hostname Elo_${ro.product.model}_${persist.vendor.hostname}
+
+on property:persist.vendor.hostname.enabled=0
+   setprop net.hostname Elo_${ro.product.model}
+   
+# Kelly, 0 ~ 1,Disable/Enable HDMI when POE is on
+on property:vendor.sys.hdmi.state=*
+    write sys/class/graphics/fb1/hpd "${vendor.sys.hdmi.state}"
+
+# Nancy,For upgrade Modem FW
+on property:vendor.oem.modem.fwupgrade.trigger=*
+   setprop persist.vendor.oem.modem.fwupgrade.trigger "${vendor.oem.modem.fwupgrade.trigger}"
+
+#OEM, Terry.Yan, 20201126, set customanim for i4.0 backpack(no internal display)
+on init && property:ro.vendor.oem.customanim=*
+    setprop  persist.sys.customanim.boot "${ro.vendor.oem.customanim}"
+
+#OEM, Nancy.Yang, 20210107, set restrict charging.
+on property:persist.vendor.restricted.charging=*
+   write /sys/class/power_supply/battery/restricted_charging ${persist.vendor.restricted.charging}
+
+on property:ro.vendor.oem.hw.payment=present && property:ro.boot.vendor.developmode=false && property:persist.vendor.payment.secured=0 && property:ro.boot.vendor.qvar.permissive=Qon
+   write /sys/fs/selinux/oem_control 1
+   write /sys/fs/selinux/enforce 0
+
+#OEM, Snail.Qain, 20220818, for adb port ctrl
+on property:ro.vendor.oem.hw.payment=present && property:ro.boot.vendor.developmode=false && property:persist.vendor.payment.secured=0 && property:vendor.adbd.ctrl.wait=true
+   start adbd
+
+on init && property:ro.vendor.oem.hw.pnnfc=present
+    write /sys/bus/i2c/devices/i2c-9/new_device "nxpnfc 0x28"
+
+#OEM, Jimmy Zhang 2023/04/26, Load audio mixer path from persist audio first
+on early-boot
+    chown system system /mnt/vendor/persist/audio
+    chown system system /mnt/vendor/persist/audio/mixer_paths.xml
+#OEM, Jimmy Zhang 2023/04/26
+
+# [Bug 5392][v14.018.03GMS] Can't set "Roam RSSI diff &Neighbor lookup threshold" value in wifi additional settings.
+# Kelly, 3 ~ 10, wifi roam rssi diff
+on property:vendor.sys.wifi.roamrssidiff.conf=*
+   setprop persist.vendor.wifi.roamrssidiff.conf "${vendor.sys.wifi.roamrssidiff.conf}"
+# Kelly, -90 ~ -30, wifi roam threhold
+on property:vendor.sys.wifi.roamthreshold.conf=*
+   setprop persist.vendor.wifi.roamthreshold.conf "${vendor.sys.wifi.roamthreshold.conf}"

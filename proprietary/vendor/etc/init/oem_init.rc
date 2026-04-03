@@ -1,0 +1,34 @@
+
+service vendor.oem_init /vendor/bin/oem_init
+    user root
+    group system
+    oneshot
+    seclabel u:r:oem-init:s0
+
+on early-init
+    start vendor.oem_init
+
+    #OEM, 20200402, Terry.Yan, ensure oem props exports completely at early-init
+    #OEM, 20200717, Snail.Qian, change prop name from ro.oem.hw.prop.done to ro.vendor.oem.hw.prop.done
+    wait_for_prop ro.vendor.oem.hw.prop.done true
+    #OEM, 20210217, Snail.Qian,set ro.sf.lcd_density here
+    setprop ro.sf.lcd_density ${ro.vendor.oem.hw.lcd_density}
+
+# Leo - naming rule, refer to android\build\make\tools\buildinfo_common.sh
+on property:ro.vendor.oem.hw.model=*
+   setprop ro.product.vendor.model ${ro.vendor.oem.model}
+   setprop ro.product.vendor.device ${ro.vendor.oem.hw.pro_device}
+   setprop ro.product.vendor.name ${ro.vendor.oem.hw.pro_name}
+   setprop ro.product.odm.model ${ro.vendor.oem.model}
+   setprop ro.product.odm.device ${ro.vendor.oem.hw.pro_device}
+   setprop ro.product.odm.name ${ro.vendor.oem.hw.pro_name}
+   setprop ro.vendor.build.fingerprint ${ro.product.vendor.brand}/${ro.product.vendor.name}/${ro.product.vendor.device}:${ro.vendor.build.version.release}/${ro.vendor.build.id}/${ro.vendor.build.version.incremental}:${ro.vendor.build.type}/${ro.vendor.build.tags}
+   setprop ro.odm.build.fingerprint ${ro.product.odm.brand}/${ro.product.odm.name}/${ro.product.odm.device}:${ro.odm.build.version.release}/${ro.odm.build.id}/${ro.odm.build.version.incremental}:${ro.odm.build.type}/${ro.odm.build.tags}
+
+#OEM, 20210303, Snail.Qian,for adb port ctrl
+on property:ro.boot.vendor.usb.config=*
+    setprop persist.sys.usb.config ${ro.boot.vendor.usb.config}
+
+#Terry.Yan, 20221103, add for backpack type c primary mode
+on init && property:ro.vendor.typec.primary=*
+    setprop vendor.sys.typec.primary ${ro.vendor.typec.primary}

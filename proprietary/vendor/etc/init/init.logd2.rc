@@ -1,0 +1,21 @@
+
+#20190716,Snail Qian ,for logd2
+service vendor.logd2 /vendor/bin/logd2 -d
+   class core
+
+#2019/08/15, Snail.Qian ,add for oem set printk level
+on property:vendor.setting.printk.level.debug=on
+    write /proc/sys/kernel/printk "7 6 1 7"
+
+on property:vendor.setting.printk.level.debug=off
+    write /proc/sys/kernel/printk "0 6 1 7"
+
+on property:vendor.setting.printk.level.ship=on
+    write /proc/sys/kernel/printk "4 4 1 4"
+
+on property:vendor.setting.printk.level.ship=off
+    write /proc/sys/kernel/printk "0 4 1 4"
+
+#20200320,Snail Qian ,for uart console ctrl
+on property:vendor.setting.uart.debuggable=1
+    start console
